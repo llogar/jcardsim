@@ -153,7 +153,12 @@ public class APDUProxy {
      */
     public static byte getProtocol() {
         APDU apdu = SimulatorSystem.instance().getCurrentAPDU();
-        return (byte)((short[])getFieldInternal(apdu,"ramVars"))[ACTIVE_PROTOCOL];
+        byte protocol = (byte)((short[])getFieldInternal(apdu,"ramVars"))[ACTIVE_PROTOCOL];
+        if (Boolean.getBoolean("com.licel.jcardsim.debug.apdu.protocol")) {
+            System.out.println("APDU.getProtocol() returned 0x"
+                    + String.format("%02X", protocol));
+        }
+        return protocol;
     }
 
     /**

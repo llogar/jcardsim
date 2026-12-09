@@ -22,6 +22,8 @@ import com.licel.jcardsim.base.Simulator;
 import static com.licel.jcardsim.base.Simulator.ATR_SYSTEM_PROPERTY;
 import static com.licel.jcardsim.base.Simulator.DEFAULT_ATR;
 import com.licel.jcardsim.base.SimulatorRuntime;
+import com.licel.jcardsim.utils.AIDUtil;
+import com.licel.jcardsim.utils.ByteUtil;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
@@ -45,6 +47,10 @@ import sun.misc.SignalHandler;
  * @author alex@cooperi.net
  */
 public class VSmartCard {
+    static final String DEFAULT_APPLET_AID_PROPERTY = "com.licel.jcardsim.vsmartcard.default.applet.aid";
+    static final String APDU_PROTOCOL_PROPERTY = "com.licel.jcardsim.vsmartcard.protocol";
+    static final String CONTACTLESS_MEDIA_DEFAULT_PROPERTY =
+            "com.licel.jcardsim.vsmartcard.contactless.media.default";
     static final String RELOADER_PORT_PROPERTY = "com.licel.jcardsim.vsmartcard.reloader.port";
     static final String RELOADER_PORT_DEFAULT = "8099";
     static final String RELOADER_DELAY_PROPERTY = "com.licel.jcardsim.vsmartcard.reloader.delay";
@@ -121,6 +127,25 @@ public class VSmartCard {
             simRuntime = new SimulatorRuntime();
         }
         sim = new Simulator(simRuntime);
+        // Simulator defaults to T=0. Allow the VSmartCard config to expose the
+        // APDU media/protocol expected by the applet (for example T=1 or T=CL).
+        String protocol = System.getProperty(APDU_PROTOCOL_PROPERTY, "T=0");
+        String runtimeProtocol = protocol;
+        if (Boolean.parseBoolean(System.getProperty(
+                CONTACTLESS_MEDIA_DEFAULT_PROPERTY, "false"))
+                && protocol.toUpperCase(java.util.Locale.ENGLISH).startsWith("T=CL")) {
+            // Some JCOP card OSes expose the default-media value to the applet
+            // even while the host uses the contactless interface. Keep the
+            // configured T=0/T=1 transport nibble but mirror that media value.
+            runtimeProtocol = protocol.toUpperCase(java.util.Locale.ENGLISH).endsWith(",T1")
+                    ? "T=1" : "T=0";
+        }
+        sim.changeProtocol(runtimeProtocol);
+        int reportedProtocol = runtimeProtocol.equals("T=1") ? 0x01
+                : runtimeProtocol.equals("T=0") ? 0x00 : 0x80;
+        System.out.println("Configured APDU protocol " + protocol
+                + "; applet APDU.getProtocol() emulated as 0x"
+                + String.format("%02X", reportedProtocol));
 
         final IOThread ioThread = new IOThread(sim, driverProtocol, host, port);
         ShutDownHook hook = new ShutDownHook(ioThread);
@@ -200,6 +225,7 @@ public class VSmartCard {
         VSmartCardTCPProtocol driverProtocol;
         Simulator sim;
         boolean isRunning;
+        final byte[] defaultAppletSelect;
         String host;
         int port;
         boolean inserted;
@@ -207,6 +233,9 @@ public class VSmartCard {
         public IOThread(Simulator sim, VSmartCardTCPProtocol driverProtocol, String host, int port) {
             this.sim = sim;
             this.driverProtocol = driverProtocol;
+            String defaultAid = System.getProperty(DEFAULT_APPLET_AID_PROPERTY);
+            this.defaultAppletSelect = defaultAid == null || defaultAid.trim().isEmpty()
+                    ? null : AIDUtil.select(AIDUtil.create(defaultAid.trim()));
             isRunning = true;
             this.host = host;
             this.port = port;
@@ -241,6 +270,12 @@ public class VSmartCard {
                         case VSmartCardTCPProtocol.POWER_ON:
                         case VSmartCardTCPProtocol.RESET:
                             sim.reset();
+                            // Physical eOI answers GET DATA before OpenSC selects its
+                            // PKCS#15 application. Select the configured default applet
+                            // after reset so that this initial probe reaches the applet.
+                            if (defaultAppletSelect != null) {
+                                sim.transmitCommand(defaultAppletSelect);
+                            }
                             break;
                         case VSmartCardTCPProtocol.GET_ATR:
                             driverProtocol.writeData(sim.getATR());
