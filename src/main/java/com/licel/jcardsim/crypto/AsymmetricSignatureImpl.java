@@ -501,6 +501,26 @@ public class AsymmetricSignatureImpl extends Signature implements SignatureMessa
                             short hashLength,
                             byte[] sigBuff,
                             short sigOffset) throws CryptoException {
+        if (isRawECDSAWithoutHash()) {
+            try {
+                /* ALG_NULL ECDSA consumes the supplied digest bytes directly.
+                 * The normal precomputed-digest proxy assumes a fixed digest
+                 * size, which NullDigest intentionally does not have. */
+                engine.reset();
+                engine.update(hashBuff, hashOffset, hashLength);
+                byte[] sig = engine.generateSignature();
+                Util.arrayCopyNonAtomic(sig, (short)0, sigBuff, sigOffset,
+                        (short)sig.length);
+                return (short)sig.length;
+            } catch (org.bouncycastle.crypto.CryptoException ex) {
+                CryptoException.throwIt(CryptoException.ILLEGAL_USE);
+            } catch (DataLengthException ex) {
+                CryptoException.throwIt(CryptoException.ILLEGAL_VALUE);
+            } finally {
+                engine.reset();
+            }
+            return 0;
+        }
         try {
             if((engine instanceof RSADigestSigner) || (engine instanceof DSADigestSigner) || (engine instanceof PSSSigner)) {
                 // set precomputed hava value - BouncyCastle specific
