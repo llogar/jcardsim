@@ -57,7 +57,7 @@ public class DSAPublicKeyImpl extends DSAKeyImpl implements DSAPublicKey {
         super.setParameters(params);
         y.setBigInteger(((DSAPublicKeyParameters) params).getY());
     }
-    
+
     public void setY(byte[] buffer, short offset, short length) throws CryptoException {
         y.setBytes(buffer, offset, length);
     }
@@ -80,5 +80,5 @@ public class DSAPublicKeyImpl extends DSAKeyImpl implements DSAPublicKey {
             CryptoException.throwIt(CryptoException.UNINITIALIZED_KEY);
         }
         return new DSAPublicKeyParameters(y.getBigInteger(), ((DSAKeyParameters) super.getParameters()).getParameters());
-    }   
+    }
 }

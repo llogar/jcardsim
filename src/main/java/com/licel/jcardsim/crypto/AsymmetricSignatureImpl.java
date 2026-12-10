@@ -289,8 +289,8 @@ public class AsymmetricSignatureImpl extends Signature implements SignatureMessa
         if (!(theKey instanceof KeyWithParameters)) {
             CryptoException.throwIt(CryptoException.ILLEGAL_VALUE);
         }
-        
-        
+
+
         if((engine instanceof ISO9796d2Signer) || (theMode != MODE_SIGN)) {
             KeyWithParameters key = (KeyWithParameters) theKey;
             engine.init(theMode == MODE_SIGN, key.getParameters());
@@ -493,7 +493,7 @@ public class AsymmetricSignatureImpl extends Signature implements SignatureMessa
     }
 
     public void setInitialDigest(byte[] bytes, short s, short s1, byte[] bytes1, short s2, short s3) throws CryptoException {
-        throw new UnsupportedOperationException("Not supported yet."); 
+        throw new UnsupportedOperationException("Not supported yet.");
     }
 
     public short signPreComputedHash(byte[] hashBuff,
@@ -512,11 +512,11 @@ public class AsymmetricSignatureImpl extends Signature implements SignatureMessa
                  return sign(null, (short) 0, (short) 0, sigBuff, sigOffset);
             }
         } catch(ReflectiveOperationException e) {}
-        
+
         CryptoException.throwIt(CryptoException.ILLEGAL_USE);
         return 0;
     }
-    
+
     public boolean verifyPreComputedHash(byte[] hashBuff, short hashOffset, short hashLength, byte[] sigBuff, short sigOffset, short sigLength) throws CryptoException {
         try {
             if((engine instanceof RSADigestSigner) || (engine instanceof DSADigestSigner) || (engine instanceof PSSSigner)) {
@@ -530,11 +530,11 @@ public class AsymmetricSignatureImpl extends Signature implements SignatureMessa
             }
         } catch(ReflectiveOperationException e) {
         }
-        
+
         CryptoException.throwIt(CryptoException.ILLEGAL_USE);
         return false;
     }
-    
+
     public byte getPaddingAlgorithm() {
         switch (this.algorithm){
             case ALG_RSA_MD5_PKCS1:
@@ -662,5 +662,5 @@ public class AsymmetricSignatureImpl extends Signature implements SignatureMessa
         }
 
         return MessageDigest.ALG_NULL;
-    }   
+    }
 }

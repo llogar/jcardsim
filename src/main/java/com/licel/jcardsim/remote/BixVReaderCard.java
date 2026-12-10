@@ -25,25 +25,25 @@ import java.util.Properties;
 
 /**
  * BixVReader Card Implementation.
- * 
+ *
  * @author LICEL LLC
  */
 public class BixVReaderCard {
-    
+
     Simulator sim;
-        
+
     public BixVReaderCard(int idx) throws IOException {
         BixVReaderIPCProtocol driverProtocol = new BixVReaderIPCProtocol();
         driverProtocol.connect(idx);
         startThread(driverProtocol);
     }
-    
+
     public BixVReaderCard(String host, int port, int event_port) throws IOException {
         BixVReaderTCPProtocol driverProtocol = new BixVReaderTCPProtocol();
         driverProtocol.connect(host, port, event_port);
         startThread(driverProtocol);
     }
-    
+
     static public void main(String args[]) throws Exception {
         if (args.length !=1) {
             System.out.println("Usage: java com.licel.jcardsim.remote.BixVReaderCard <jcardsim.cfg>");
@@ -68,20 +68,20 @@ public class BixVReaderCard {
             String propertyName = (String) keys.nextElement();
             System.setProperty(propertyName, cfg.getProperty(propertyName));
         }
-        
+
         String host = System.getProperty("com.licel.jcardsim.bixvreader.host");
-        
+
         if (host != null) {
             String propKey = "com.licel.jcardsim.bixvreader.port";
             String port = System.getProperty(propKey);
-            
+
             if(port == null) {
                 throw new InvalidParameterException("Missing value for property: " + propKey);
             }
-            
+
             propKey = "com.licel.jcardsim.bixvreader.eport";
             String eventPort = System.getProperty(propKey);
-            
+
             if(eventPort == null) {
                 throw new InvalidParameterException("Missing value for property: " + propKey);
             }
@@ -101,7 +101,7 @@ public class BixVReaderCard {
         ioThread.start();
         driverProtocol.writeEventCommand(BixVReaderProtocol.CARD_INSERTED);
     }
-    
+
      static class ShutDownHook extends Thread {
 
         IOThread ioThread;
@@ -120,7 +120,7 @@ public class BixVReaderCard {
              ioThread.driverProtocol.disconnect();
          }
     }
-    
+
     static class IOThread extends Thread {
 
         BixVReaderProtocol driverProtocol;

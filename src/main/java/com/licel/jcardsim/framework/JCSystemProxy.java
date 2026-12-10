@@ -30,7 +30,7 @@ import javacard.security.MessageDigest;
  * @see JCSystem
  */
 public class JCSystemProxy {
-    
+
     // implementation api version
     private static final short API_VERSION;
 
@@ -44,7 +44,7 @@ public class JCSystemProxy {
         }
         API_VERSION = detectedVersion;
     }
-    
+
     /**
      * Checks if the specified object is transient.
      * <p>Note:
@@ -459,5 +459,5 @@ public class JCSystemProxy {
     public static boolean isAppletActive(AID theApplet) {
         return (theApplet == SimulatorSystem.instance().getAID());
     }
-    
+
 }

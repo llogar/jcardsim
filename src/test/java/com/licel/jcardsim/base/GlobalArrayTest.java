@@ -78,7 +78,7 @@ public class GlobalArrayTest extends TestCase {
     @Override
     protected void tearDown() throws Exception {
         super.tearDown();
-        
+
     }
 
     /**
@@ -163,7 +163,7 @@ public class GlobalArrayTest extends TestCase {
          byte[] sendAPDU = new byte[5+32];
          System.arraycopy(commandAPDUHeaderWithLc, 0, sendAPDU, 0, 5);
          System.arraycopy(bytesForTest, 0, sendAPDU, 5, 32);
- 
+
          // Send C-APDU
          byte[] response3 = instance.transmitCommand(sendAPDU);
          // Check command succeeded
@@ -179,5 +179,5 @@ public class GlobalArrayTest extends TestCase {
         System.arraycopy(response4, 0, globalArrayBytes, 0, globalArrayBytes.length);
         assertEquals(Arrays.areEqual(bytesForTest, (byte[]) globalArrayBytes), true);
     }
-    
+
 }

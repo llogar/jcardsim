@@ -27,16 +27,16 @@ import org.bouncycastle.math.ec.ECCurve;
  * Test for <code>ECKeyImplTest</code>.
  */
 public class ECKeyImplTest extends TestCase {
-    
+
     public ECKeyImplTest(String testName) {
         super(testName);
     }
-    
+
     @Override
     protected void setUp() throws Exception {
         super.setUp();
     }
-    
+
     @Override
     protected void tearDown() throws Exception {
         super.tearDown();

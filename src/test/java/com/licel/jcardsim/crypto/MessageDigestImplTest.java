@@ -33,7 +33,7 @@ import org.bouncycastle.util.encoders.Hex;
  * Test data from NXP JCOP31-36 JavaCard
  */
 public class MessageDigestImplTest extends TestCase {
-    
+
     static final String MESSAGE1 = "F9607F6E66B4162C";
     static final String MESSAGE2 = "26C69FC4C14399A399B5B28AD9CC5B91796BC2565C5580BAC1BE10808F71949D8B";
     // card response with algorithm MD5
@@ -64,7 +64,7 @@ public class MessageDigestImplTest extends TestCase {
     // NIST SHA-512 ETALON DIGESTS
     static final String MD_64_NIST_SHA512 = "A3941DEF2803C8DFC08F20C06BA7E9A332AE0C67E47AE57365C243EF40059B11BE22C91DA6A80C2CFF0742A8F4BCD941BDEE0B861EC872B215433CE8DCF3C031";
     static final String MD_256_NIST_SHA512 = "4551DEF2F9127386EEA8D4DAE1EA8D8E49B2ADD0509F27CCBCE7D9E950AC7DB01D5BCA579C271B9F2D806730D88F58252FD0C2587851C3AC8A0E72B4E1DC0DA6";
-    
+
     MessageDigestImpl engineMD5 = new MessageDigestImpl(MessageDigest.ALG_MD5);
     MessageDigestImpl engineRIPEMD160 = new MessageDigestImpl(MessageDigest.ALG_RIPEMD160);
     MessageDigestImpl engineSHA1 = new MessageDigestImpl(MessageDigest.ALG_SHA);
@@ -86,11 +86,11 @@ public class MessageDigestImplTest extends TestCase {
     protected void setUp() throws Exception {
         super.setUp();
     }
-    
+
     protected void tearDown() throws Exception {
         super.tearDown();
     }
-    
+
     /**
      * Test of getAlgorithm method, of class MessageDigestImpl.
      */
@@ -137,7 +137,7 @@ public class MessageDigestImplTest extends TestCase {
         result = engineSHA3_512.getAlgorithm();
         assertEquals(expResult, result);
     }
-    
+
     /**
      * Test of getLength method, of class MessageDigestImpl.
      */
@@ -166,7 +166,7 @@ public class MessageDigestImplTest extends TestCase {
         // sha3-512
         assertEquals(engineSHA3_512.getLength(), MessageDigest.LENGTH_SHA3_512);
     }
-    
+
     /**
      * Test MD5 algorithm with card response
      */
@@ -176,7 +176,7 @@ public class MessageDigestImplTest extends TestCase {
         System.out.println("test MD5 doUpdate() + doFinal()");
         testEngineDoUpdateFinal(engineMD5, Hex.decode(MESSAGE2), Hex.decode(MD_2_NXP_MD5));
     }
-    
+
     /**
      * Test SHA1 algorithm with card response
      */
@@ -204,7 +204,7 @@ public class MessageDigestImplTest extends TestCase {
         System.out.println("test SHA256 doUpdate() + doFinal()");
         testEngineDoUpdateFinal(engineSHA256, Hex.decode(MESSAGE2), Hex.decode(MD_2_NXP_SHA256));
     }
-    
+
     /**
      * Test SHA384 algorithm with card response
      */
@@ -214,7 +214,7 @@ public class MessageDigestImplTest extends TestCase {
         System.out.println("test SHA384 doUpdate() + doFinal()");
         testEngineDoUpdateFinal(engineSHA384, Hex.decode(MESSAGE_256_NIST_SHA384), Hex.decode(MD_256_NIST_SHA384));
     }
-    
+
     /**
      * Test SHA512 algorithm with card response
      */
@@ -330,7 +330,7 @@ public class MessageDigestImplTest extends TestCase {
         engine.doFinal(msg, (short) 0, (short) msg.length, digest, (short) 0);
         assertEquals(true, Arrays.areEqual(etalonDigest, digest));
     }
-    
+
     /**
      * Test sequence method's calls <code>doUpdate();doFinal()</code>
      * @param engine tested engine

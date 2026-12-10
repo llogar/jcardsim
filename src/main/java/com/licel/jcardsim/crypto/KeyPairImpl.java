@@ -86,7 +86,7 @@ public final class KeyPairImpl {
      */
     public final void genKeyPair()
             throws CryptoException {
-        initEngine();        
+        initEngine();
         createKeys();
         AsymmetricCipherKeyPair kp = engine.generateKeyPair();
         ((KeyWithParameters)publicKey).setParameters(kp.getPublic());
@@ -213,7 +213,7 @@ public final class KeyPairImpl {
             case KeyBuilder.TYPE_DH_PUBLIC:
             case KeyBuilder.TYPE_DH_PRIVATE:
                 algorithm = KeyPair.ALG_DH;
-                break;    
+                break;
         }
     }
 
@@ -263,7 +263,7 @@ public final class KeyPairImpl {
                 }
                 engine = new DHKeyPairGenerator();
                 break;
-                
+
             default:
                 CryptoException.throwIt(CryptoException.NO_SUCH_ALGORITHM);
                 break;
@@ -271,7 +271,7 @@ public final class KeyPairImpl {
         engine.init(keyGenerationParameters);
 
     }
-    
+
     /*
      * Create uninitialized keys
      */
@@ -312,7 +312,7 @@ public final class KeyPairImpl {
         }
         if(publicKey == null){
             publicKey = (PublicKey) KeyBuilder.buildKey(publicKeyType, keyLength, false);
-        }    
+        }
         if(privateKey == null){
             privateKey = (PrivateKey) KeyBuilder.buildKey(privateKeyType, keyLength, false);
         }

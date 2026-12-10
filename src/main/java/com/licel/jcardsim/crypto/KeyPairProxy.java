@@ -129,4 +129,4 @@ public class KeyPairProxy {
     public PrivateKey getPrivate() {
         return impl.getPrivate();
     }
-}    
+}

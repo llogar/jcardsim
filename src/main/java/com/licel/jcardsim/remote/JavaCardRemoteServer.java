@@ -31,7 +31,7 @@ import java.util.Properties;
  */
 public class JavaCardRemoteServer extends java.rmi.server.UnicastRemoteObject
         implements JavaCardRemoteInterface {
-    
+
     protected final Simulator sim;
 
     public JavaCardRemoteServer(String host, int port) throws RemoteException {
@@ -60,13 +60,13 @@ public class JavaCardRemoteServer extends java.rmi.server.UnicastRemoteObject
                 fis.close();
             }
         }
-        
+
         Enumeration keys = cfg.propertyNames();
         while(keys.hasMoreElements()) {
             String propertyName = (String) keys.nextElement();
             System.setProperty(propertyName, cfg.getProperty(propertyName));
         }
-        
+
         String serverHost = System.getProperty("com.licel.jcardsim.terminal.host");
         if(serverHost == null) {
             System.err.println("Invalid configuration: missing 'com.licel.jcardsim.terminal.host' property");
@@ -94,7 +94,7 @@ public class JavaCardRemoteServer extends java.rmi.server.UnicastRemoteObject
     public SerializableAID loadApplet(SerializableAID aid, String appletClassName, byte[] appletJarContents) throws RemoteException {
         return new SerializableAID(sim.loadApplet(aid.getAID(), appletClassName, appletJarContents));
     }
-    
+
     /**
      * Implementation
      */

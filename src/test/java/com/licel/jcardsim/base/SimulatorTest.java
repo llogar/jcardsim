@@ -35,7 +35,7 @@ import javax.smartcardio.ResponseAPDU;
  *
  */
 public class SimulatorTest extends TestCase {
-    
+
     private static final byte[] ETALON_ATR = Hex.decode("3BFA1800008131FE454A434F5033315632333298");
     private static final byte[] TEST_APPLET_AID_BYTES = Hex.decode("010203040506070809");
     private static final Class<? extends Applet> TEST_APPLET_CLASS = HelloWorldApplet.class;
@@ -44,14 +44,14 @@ public class SimulatorTest extends TestCase {
     private static final byte[] TEST_APPLET1_AID_BYTES = Hex.decode("01020304050607080A");
     private static final String TEST_APPLET1_CLASSNAME = "com.licel.jcardsim.samples.HelloWorldApplet1";
     private static final AID TEST_APPLET1_AID = new AID(TEST_APPLET1_AID_BYTES, (short)0, (byte) TEST_APPLET1_AID_BYTES.length);
-    
+
     byte[] createData = null;
     byte[] appletJarContents = null;
-    
+
     public SimulatorTest(String testName) {
         super(testName);
     }
-    
+
     @Override
     protected void setUp() throws Exception {
         super.setUp();
@@ -76,7 +76,7 @@ public class SimulatorTest extends TestCase {
         bos.close();
         is.close();
     }
-    
+
     @Override
     protected void tearDown() throws Exception {
         super.tearDown();
@@ -184,7 +184,7 @@ public class SimulatorTest extends TestCase {
         instance.installApplet(TEST_APPLET_AID, TEST_APPLET_CLASS);
         assertEquals(instance.selectApplet(TEST_APPLET_AID), true);
     }
-    
+
     /**
      * Test of selectAppletWithResult method, of class Simulator.
      */

@@ -46,7 +46,7 @@ public class KeyAgreementImpl extends KeyAgreement {
 
     BasicAgreement engine;
     SHA1Digest digestEngine;
-    
+
     byte algorithm;
     PrivateKey privateKey;
 
@@ -133,7 +133,7 @@ public class KeyAgreementImpl extends KeyAgreement {
             // post-process output key based on agreement type
             switch (this.algorithm) {
                 case ALG_EC_SVDP_DH: // no break
-                case ALG_EC_SVDP_DHC: 
+                case ALG_EC_SVDP_DHC:
                     // apply SHA1-hash (see spec)
                     byte[] hashResult = new byte[20];
                     digestEngine.update(result, 0, result.length);
@@ -152,7 +152,7 @@ public class KeyAgreementImpl extends KeyAgreement {
                     break;
             }
         }
-        
+
         return (short) -1;
     }
 

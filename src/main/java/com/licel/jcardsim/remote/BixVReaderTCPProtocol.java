@@ -72,7 +72,7 @@ public class BixVReaderTCPProtocol implements BixVReaderProtocol {
 
         return dataBuf;
     }
-    
+
     public void writeData(byte[] data) throws IOException {
         byte[] dataBuf = new byte[4 + data.length];
         byte[] dataLen = cmdToBytes(data.length);
@@ -89,7 +89,7 @@ public class BixVReaderTCPProtocol implements BixVReaderProtocol {
     public void writeEventCommand(int cmd) throws IOException {
         writeCommand(eventOutput, cmd);
     }
-    
+
     private static String bytesToHex(byte[] bytes) {
         Formatter formatter = new Formatter();
 
@@ -113,7 +113,7 @@ public class BixVReaderTCPProtocol implements BixVReaderProtocol {
     private byte[] cmdToBytes(int cmd) {
         return new byte[] { (byte) (cmd), (byte) (cmd >>> 8), (byte) (cmd >>> 16), (byte) (cmd >>> 24) };
     }
-    
+
     private void readFully(byte[] buf, InputStream stream) throws IOException {
         int len    = buf.length;
         int offset = 0;

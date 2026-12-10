@@ -249,7 +249,7 @@ public class Simulator implements JavaCardInterface {
         byte[] resp = selectAppletWithResult(aid);
         return ByteUtil.getSW(resp) == ISO7816.SW_NO_ERROR;
     }
-    
+
     public byte[] selectAppletWithResult(AID aid) throws SystemException {
         synchronized (runtime) {
             return runtime.transmitCommand(AIDUtil.select(aid));

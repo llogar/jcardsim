@@ -45,7 +45,7 @@ public class MessageDigestProxy {
         MessageDigest instance = new MessageDigestImpl(algorithm);
         return instance;
     }
-    
+
     /**
      * Creates a
      * <code>InitializedMessageDigest</code> object instance of the selected algorithm.
@@ -53,9 +53,9 @@ public class MessageDigestProxy {
      *
      * @param algorithm the desired message digest algorithm. Valid codes listed in ALG_* constants above,
      * for example, {@link MessageDigest#ALG_SHA}.
-     * @param externalAccess true indicates that the instance will be shared among multiple applet 
-     * instances and that the <code>InitializedMessageDigest</code> instance will also be accessed (via a <code>Shareable</code>. interface) 
-     * when the owner of the <code>InitializedMessageDigest</code> instance is not the currently selected applet. 
+     * @param externalAccess true indicates that the instance will be shared among multiple applet
+     * instances and that the <code>InitializedMessageDigest</code> instance will also be accessed (via a <code>Shareable</code>. interface)
+     * when the owner of the <code>InitializedMessageDigest</code> instance is not the currently selected applet.
      * If true the implementation must not allocate CLEAR_ON_DESELECT transient space for internal data.
      * @return the <code>InitializedMessageDigest</code> object instance of the requested algorithm
      * @throws CryptoException with the following reason codes: <code>CryptoException.NO_SUCH_ALGORITHM</code>

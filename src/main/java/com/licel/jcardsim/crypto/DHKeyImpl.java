@@ -28,20 +28,20 @@ import org.bouncycastle.crypto.params.DHParameters;
 import org.bouncycastle.util.encoders.Hex;
 
 public abstract class DHKeyImpl extends KeyImpl implements DHKey {
-    
+
     public static final short LENGTH_DH_1536 = 1536;
-    
+
     protected ByteContainer p = new ByteContainer();
     protected ByteContainer q = new ByteContainer();
     protected ByteContainer g = new ByteContainer();
-        
+
     private static final String rfc2409_1024_p = "FFFFFFFFFFFFFFFFC90FDAA22168C234C4C6628B80DC1CD1"
     + "29024E088A67CC74020BBEA63B139B22514A08798E3404DD" + "EF9519B3CD3A431B302B0A6DF25F14374FE1356D6D51C245"
     + "E485B576625E7EC6F44C42E9A637ED6B0BFF5CB6F406B7ED" + "EE386BFB5A899FA5AE9F24117C4B1FE649286651ECE65381"
     + "FFFFFFFFFFFFFFFF";
     private static final String rfc2409_1024_g = "02";
     public static final DHParameters rfc2409_1024 = fromPG(rfc2409_1024_p, rfc2409_1024_g);
-        
+
     private static final String rfc3526_1536_p = "FFFFFFFFFFFFFFFFC90FDAA22168C234C4C6628B80DC1CD1"
     + "29024E088A67CC74020BBEA63B139B22514A08798E3404DD" + "EF9519B3CD3A431B302B0A6DF25F14374FE1356D6D51C245"
     + "E485B576625E7EC6F44C42E9A637ED6B0BFF5CB6F406B7ED" + "EE386BFB5A899FA5AE9F24117C4B1FE649286651ECE45B3D"
@@ -49,7 +49,7 @@ public abstract class DHKeyImpl extends KeyImpl implements DHKey {
     + "670C354E4ABC9804F1746C08CA237327FFFFFFFFFFFFFFFF";
     private static final String rfc3526_1536_g = "02";
     public static final DHParameters rfc3526_1536 = fromPG(rfc3526_1536_p, rfc3526_1536_g);
-    
+
     private static final String rfc3526_2048_p = "FFFFFFFFFFFFFFFFC90FDAA22168C234C4C6628B80DC1CD1"
     + "29024E088A67CC74020BBEA63B139B22514A08798E3404DD" + "EF9519B3CD3A431B302B0A6DF25F14374FE1356D6D51C245"
     + "E485B576625E7EC6F44C42E9A637ED6B0BFF5CB6F406B7ED" + "EE386BFB5A899FA5AE9F24117C4B1FE649286651ECE45B3D"
@@ -67,7 +67,7 @@ public abstract class DHKeyImpl extends KeyImpl implements DHKey {
             q.setBigInteger(dhParam.getQ());
         }
     }
-    
+
     public CipherParameters getParameters() {
         if (!isInitialized()) {
             CryptoException.throwIt(CryptoException.UNINITIALIZED_KEY);
@@ -76,7 +76,7 @@ public abstract class DHKeyImpl extends KeyImpl implements DHKey {
             return new DHParameters(p.getBigInteger(), g.getBigInteger(), q.getBigInteger());
         return new DHParameters(p.getBigInteger(), g.getBigInteger());
     }
-        
+
     public void setP(byte[] bytes, short offset, short length) throws CryptoException {
         p.setBytes(bytes, offset, length);
     }
@@ -110,7 +110,7 @@ public abstract class DHKeyImpl extends KeyImpl implements DHKey {
     public boolean isInitialized() {
         return (p.isInitialized() && g.isInitialized());
     }
-    
+
     public KeyGenerationParameters getKeyGenerationParameters(SecureRandom rnd) {
         if (p.isInitialized() && g.isInitialized()) {
             if(q.isInitialized())
@@ -120,7 +120,7 @@ public abstract class DHKeyImpl extends KeyImpl implements DHKey {
         }
         return getDefaultKeyGenerationParameters(size, rnd);
     }
-        
+
     static KeyGenerationParameters getDefaultKeyGenerationParameters(short keySize, SecureRandom rnd) {
         switch(keySize) {
             case KeyBuilder.LENGTH_DH_1024:
@@ -135,7 +135,7 @@ public abstract class DHKeyImpl extends KeyImpl implements DHKey {
 
         return null;
     }
-        
+
     private static DHParameters fromPG(String hexP, String hexG) {
         BigInteger p = new BigInteger(1, Hex.decode(hexP));
         BigInteger g = new BigInteger(1, Hex.decode(hexG));

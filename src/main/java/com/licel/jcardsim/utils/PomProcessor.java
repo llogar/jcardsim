@@ -83,7 +83,7 @@ public class PomProcessor {
             System.err.println("Invalid number of project elements");
             return;
         }
-        
+
         final Node project = projects.item(0);
         if (project.getNodeType() != Node.ELEMENT_NODE){
             System.err.println("Invalid project node type");

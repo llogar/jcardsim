@@ -32,12 +32,12 @@ import junit.framework.TestCase;
 import org.bouncycastle.util.Arrays;
 
 public class PersistentRuntimeTest extends TestCase {
-    
+
     private final byte GET_DATA_INS = 0x01;
     private final byte GET_COUNTER = 0x02;
     private final byte INC_COUNTER = 0x03;
     private final byte GET_DESELECT_COUNTER = 0x04;
-    
+
     String aidStr;
     AID aid;
     Path baseDir;
@@ -45,7 +45,7 @@ public class PersistentRuntimeTest extends TestCase {
     public PersistentRuntimeTest(String testName) {
         super(testName);
     }
-    
+
     @Override
     protected void setUp() throws Exception {
         super.setUp();
@@ -55,7 +55,7 @@ public class PersistentRuntimeTest extends TestCase {
         aidStr = "0A0B0C0D0E0F070809";
         aid = AIDUtil.create(aidStr);
     }
-    
+
     @Override
     protected void tearDown() throws Exception {
         deleteDirectory(baseDir.toFile());
@@ -74,7 +74,7 @@ public class PersistentRuntimeTest extends TestCase {
         instance.installApplet(aid, PersistentApplet.class);
         assertEquals(true, appletFile.isFile());
     }
-    
+
     public void testDeleteApplet() {
         System.out.println("testDeleteApplet");
 
@@ -88,7 +88,7 @@ public class PersistentRuntimeTest extends TestCase {
         assertEquals(false, appletFile.isFile());
 
     }
-        
+
     public void testUpdateApplet() {
         System.out.println("testUpdateApplet");
 
@@ -104,7 +104,7 @@ public class PersistentRuntimeTest extends TestCase {
         assertEquals(true, counter2 == 1);
         assertEquals(true, counter3 == 2);
     }
-    
+
     public void testDeSelectApplet() {
         System.out.println("testDeSelectApplet");
 
@@ -117,10 +117,10 @@ public class PersistentRuntimeTest extends TestCase {
         byte[] response = instance.transmitCommand(new byte[]{0x01, GET_DESELECT_COUNTER, 0x00, 0x00});
         assertSW_9000(response);
         byte counter1 = response[0];
-        
+
         //Select other applet, so the first will be deselected
         assertEquals(true, instance.selectApplet(otherAid));
-        
+
         SimulatorRuntime otherRuntime = new PersistentSimulatorRuntime();
         Simulator otherInstance = new Simulator(otherRuntime);
         otherInstance.loadApplet(aid, PersistentApplet.class);
@@ -128,11 +128,11 @@ public class PersistentRuntimeTest extends TestCase {
         byte[] otherResponse = otherInstance.transmitCommand(new byte[]{0x01, GET_DESELECT_COUNTER, 0x00, 0x00});
         assertSW_9000(otherResponse);
         byte counter2 = otherResponse[0];
-        
+
         assertEquals(true, counter1 == 0);
         assertEquals(true, counter2 == 1);
     }
-    
+
     public void testNullAppletDir() {
         System.out.println("testNullAppletDir");
 
@@ -144,7 +144,7 @@ public class PersistentRuntimeTest extends TestCase {
         byte[] response = instance.transmitCommand(new byte[]{0x01, GET_DATA_INS, 0x00, 0x00});
         assertSW_9000(response);
     }
-    
+
     public void testSerializeApplet() {
         System.out.println("testSerializeApplet");
 
@@ -161,10 +161,10 @@ public class PersistentRuntimeTest extends TestCase {
         assertEquals(true, otherInstance.selectApplet(aid));
         byte[] otherResponse = otherInstance.transmitCommand(new byte[]{0x01, GET_DATA_INS, 0x00, 0x00});
         assertSW_9000(otherResponse);
-        
+
         assertEquals(true, Arrays.areEqual(response, otherResponse));
     }
-    
+
     private byte incCounter() {
         SimulatorRuntime tmpRuntime = new PersistentSimulatorRuntime();
         Simulator tmpInst = new Simulator(tmpRuntime);
@@ -174,18 +174,18 @@ public class PersistentRuntimeTest extends TestCase {
 
         byte[] getCounterResponse = tmpInst.transmitCommand(new byte[]{0x01, GET_COUNTER, 0x00, 0x00});
         assertSW_9000(getCounterResponse);
-        byte counter = getCounterResponse[0];        
+        byte counter = getCounterResponse[0];
 
         byte[] incCounterResponse = tmpInst.transmitCommand(new byte[]{0x01, INC_COUNTER, 0x00, 0x00});
         assertSW_9000(incCounterResponse);
-        
+
         return counter;
     }
-    
+
     private void assertSW_9000(byte[] response) {
         ByteUtil.requireSW(response, 0x9000);
     }
-    
+
     static boolean deleteDirectory(File directoryToBeDeleted) {
         File[] allContents = directoryToBeDeleted.listFiles();
         if (allContents != null) {

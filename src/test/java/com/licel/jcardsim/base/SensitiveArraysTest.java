@@ -298,7 +298,7 @@ public class SensitiveArraysTest extends TestCase {
             assertEquals(0, b);
         }
     }
-    
+
     public void testPersistentArraySurvivesReset() {
         SimulatorRuntime runtime = new PersistentSimulatorRuntime();
         Simulator instance = new Simulator(runtime);

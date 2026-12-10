@@ -91,11 +91,11 @@ public class SignatureProxy {
             case Signature.ALG_DES_MAC4_PKCS5:
             case Signature.ALG_DES_MAC8_PKCS5:
             case Signature.ALG_AES_MAC_128_NOPAD:
-            case Signature.ALG_HMAC_SHA1:                
-            case Signature.ALG_HMAC_SHA_256:                
-            case Signature.ALG_HMAC_SHA_384:                
-            case Signature.ALG_HMAC_SHA_512:                
-            case Signature.ALG_HMAC_MD5:                
+            case Signature.ALG_HMAC_SHA1:
+            case Signature.ALG_HMAC_SHA_256:
+            case Signature.ALG_HMAC_SHA_384:
+            case Signature.ALG_HMAC_SHA_512:
+            case Signature.ALG_HMAC_MD5:
             case Signature.ALG_HMAC_RIPEMD160:
             case Signature.ALG_AES_CMAC_128:
                 instance = new SymmetricSignatureImpl(algorithm);

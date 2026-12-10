@@ -30,7 +30,7 @@ public class JCSCardChannel extends CardChannel {
         this.card = card;
         this.channel = channel;
     }
-     
+
     public Card getCard() {
         return card;
     }
@@ -54,7 +54,7 @@ public class JCSCardChannel extends CardChannel {
      * Do nothing.
      */
     public void close() throws CardException {
-    
+
     }
-    
+
 }

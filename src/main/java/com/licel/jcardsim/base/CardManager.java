@@ -38,7 +38,7 @@ public class CardManager implements CardManagerInterface {
     public static byte[] dispatchApdu(JavaCardInterface sim, byte[] capdu) {
         return impl.dispatchApduImpl(sim, capdu);
     }
-    
+
     public byte[] dispatchApduImpl(JavaCardInterface sim, byte[] capdu) {
         byte[] theSW = new byte[2];
         if (capdu[ISO7816.OFFSET_CLA] == (byte)0x80 && capdu[ISO7816.OFFSET_INS] == (byte)0xb8) {
@@ -51,7 +51,7 @@ public class CardManager implements CardManagerInterface {
             // AID field
             // parameter length field
             // [parameters]
-            // Le field          
+            // Le field
             // parameters
             try {
                 AID aid = new AID(capdu, (short)(ISO7816.OFFSET_CDATA + 1), capdu[ISO7816.OFFSET_CDATA]);
@@ -64,7 +64,7 @@ public class CardManager implements CardManagerInterface {
                 Util.setShort(theSW, (short) 0, e.getReason());
                 return theSW;
             }
-            // forward -> applet. TODO: more clean implementation    
+            // forward -> applet. TODO: more clean implementation
         } else {
             return sim.transmitCommand(capdu);
         }

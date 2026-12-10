@@ -54,7 +54,7 @@ public class SimulatorSystem {
     static {
         System.out.println("Trying to load an instance of com.licel.globalplatform.GpSimulatorRuntime");
         SimulatorRuntime sim;
-        
+
         try {
             sim = setCurrentInstance((SimulatorRuntime)Class.forName("com.licel.globalplatform.GpSimulatorRuntime").newInstance());
             System.out.println("Succesfully loaded the instance!");
@@ -62,10 +62,10 @@ public class SimulatorSystem {
             System.out.println("Failed to load the instance! Will use the default SimulatorRuntime");
             sim = setCurrentInstance(new SimulatorRuntime());
         }
-        
+
         DEFAULT_RUNTIME = sim;
     }
-    
+
     /**
      * Get the currently active SimulatorRuntime instance
      *

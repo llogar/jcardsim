@@ -165,7 +165,7 @@ public class APDUScriptTool {
     private static String toHex(int i) {
         return i > 0xF ? Integer.toHexString(i) : "0" + Integer.toHexString(i);
     }
-    
+
     private static CommandAPDU parseAPDUCommand(String command) throws ParseException {
         String[] bytes = command.split("\\s+");
         if (bytes.length < 6) {

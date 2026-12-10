@@ -28,18 +28,18 @@ import javax.smartcardio.CardTerminals;
 public class JCSCardTerminals extends CardTerminals {
 
     /**
-     * Returns only one terminal with state ALL|CARD_PRESENT|CARD_INSERTION, 
+     * Returns only one terminal with state ALL|CARD_PRESENT|CARD_INSERTION,
      * in other case returns empty list.
      */
     public List<CardTerminal> list(State state) throws CardException {
         List<CardTerminal> terminals = new ArrayList<CardTerminal>();
         switch (state) {
             case ALL:
-            case CARD_PRESENT:            
-            case CARD_INSERTION:                
+            case CARD_PRESENT:
+            case CARD_INSERTION:
                 terminals.add(new JCSTerminal());
                 break;
-            
+
         }
         return terminals;
     }

@@ -67,7 +67,7 @@ public class JCardSimProviderTest extends TestCase {
         assertTrue(jcsTerminal != null);
         // check if card is present
         assertTrue(jcsTerminal.isCardPresent());
-        // check card 
+        // check card
         Card jcsCard = jcsTerminal.connect("T=0");
         assertTrue(jcsCard != null);
         // check card ATR

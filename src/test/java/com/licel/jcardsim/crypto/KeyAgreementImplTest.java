@@ -43,7 +43,7 @@ public class KeyAgreementImplTest extends TestCase {
     }
 
     /**
-     * SelfTest of generateSecret method with ECDH algorithm, 
+     * SelfTest of generateSecret method with ECDH algorithm,
      * of class KeyAgreementImpl.
      */
     public void testGenerateSecretECDH() {
@@ -63,9 +63,9 @@ public class KeyAgreementImplTest extends TestCase {
         testGenerateSecret(KeyPair.ALG_EC_F2M, KeyBuilder.LENGTH_EC_F2M_113, KeyAgreement.ALG_EC_PACE_GM);
         testGenerateSecret(KeyPair.ALG_EC_FP, KeyBuilder.LENGTH_EC_FP_112, KeyAgreement.ALG_EC_PACE_GM);
     }
-    
+
      /**
-     * SelfTest of generateSecret method with DH algorithm, 
+     * SelfTest of generateSecret method with DH algorithm,
      * of class KeyAgreementImpl.
      */
     public void testGenerateSecretDH() {
@@ -102,11 +102,11 @@ public class KeyAgreementImplTest extends TestCase {
         publicKeyLength = publicKey1.getY(public1, (short) 0);
         ka.init(privateKey2);
         short secret2Size = ka.generateSecret(public1, (short) 0, publicKeyLength, secret2, (short) 0);
-        
+
         // check match of values
         assertEquals(true, Arrays.areEqual(secret1, secret2));
     }
-    
+
     /**
      * Base method generateSecret
      * @param keyAlg - key generation algorithm
@@ -135,11 +135,11 @@ public class KeyAgreementImplTest extends TestCase {
         publicKeyLength = publicKey1.getW(public1, (short) 0);
         ka.init(privateKey2);
         short secret2Size = ka.generateSecret(public1, (short) 0, publicKeyLength, secret2, (short) 0);
-        
+
         // check expected length
         switch (keyAgreementAlg) {
             case KeyAgreement.ALG_EC_SVDP_DH: // no break
-            case KeyAgreement.ALG_EC_SVDP_DHC: 
+            case KeyAgreement.ALG_EC_SVDP_DHC:
                 // sha1 size = 20
                 assertEquals(secret1Size, 20);
                 assertEquals(secret2Size, 20);

@@ -20,11 +20,11 @@ import java.rmi.RemoteException;
 
 /**
  * RMI Wrapper for the <code>JavaCardInterface</code>.
- * 
+ *
  * @author LICEL LLC
  */
 public interface JavaCardRemoteInterface extends Remote {
-    
+
     public String RMI_SERVER_ID = "jCardSim.rmiServer";
 
     public SerializableAID loadApplet(SerializableAID aid, String appletClassName) throws RemoteException;
@@ -32,13 +32,13 @@ public interface JavaCardRemoteInterface extends Remote {
     public SerializableAID loadApplet(SerializableAID aid, String appletClassName, byte[] appletJarContents) throws RemoteException;
 
     public SerializableAID createApplet(SerializableAID aid, byte[] bArray, short bOffset, byte bLength) throws RemoteException;
-    
+
     public byte[] transmitCommand(byte[] data) throws RemoteException;
 
     public boolean selectApplet(SerializableAID aid) throws RemoteException;
 
     public byte[] selectAppletWithResult(SerializableAID aid) throws RemoteException;
-    
+
     public void reset() throws RemoteException;
 
     public byte[] getATR() throws RemoteException;

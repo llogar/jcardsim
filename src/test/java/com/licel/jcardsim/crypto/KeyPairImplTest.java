@@ -53,7 +53,7 @@ public class KeyPairImplTest extends TestCase {
     static final short[] DH_SIZES = new short[]{KeyBuilder.LENGTH_DH_1024, DHKeyImpl.LENGTH_DH_1536,
         KeyBuilder.LENGTH_DH_2048
     };
-    
+
     public KeyPairImplTest(String testName) {
         super(testName);
     }
@@ -66,7 +66,7 @@ public class KeyPairImplTest extends TestCase {
         super.tearDown();
     }
 
-    
+
     public void testConstructor(){
         testConstructorRSA(KeyPair.ALG_RSA);
         testConstructorRSA(KeyPair.ALG_RSA_CRT);
@@ -91,7 +91,7 @@ public class KeyPairImplTest extends TestCase {
             assertEquals(0, Util.arrayCompare(expBuf, (short)0, customExp, (short) 0, expSize));
         }
     }
-    
+
     /**
      * Test of genKeyPair method, of class KeyPairImpl.
      * algorithm RSA - NXP JCOP not support this algorithm
@@ -166,7 +166,7 @@ public class KeyPairImplTest extends TestCase {
         ecPublicKey1.getA(a1, (short)0);
         assertEquals(Arrays.equals(a, a1), true);
     }
-    
+
     /**
      * Test of genKeyPair method, of class KeyPairImpl.
      * algorithm RSA CRT - NXP JCOP support only this algorithm
@@ -238,7 +238,7 @@ public class KeyPairImplTest extends TestCase {
             assertEquals(true, privateKey instanceof DSAPrivateKey);
         }
     }
-    
+
     /**
      * Test of genKeyPair method, of class KeyPairImpl.
      * algorithm DH

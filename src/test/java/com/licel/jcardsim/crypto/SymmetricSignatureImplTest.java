@@ -95,21 +95,21 @@ public class SymmetricSignatureImplTest extends TestCase {
     // hmac test vectors
     // {SIGNATUTE_ID, ..}
     byte[] HMAC_IDS = {
-                           Signature.ALG_HMAC_RIPEMD160, 
-                           Signature.ALG_HMAC_RIPEMD160, 
-                           Signature.ALG_HMAC_RIPEMD160, 
-                           Signature.ALG_HMAC_RIPEMD160, 
-                           Signature.ALG_HMAC_RIPEMD160, 
-                           Signature.ALG_HMAC_RIPEMD160, 
-                           Signature.ALG_HMAC_RIPEMD160, 
-                           Signature.ALG_HMAC_MD5, 
+                           Signature.ALG_HMAC_RIPEMD160,
+                           Signature.ALG_HMAC_RIPEMD160,
+                           Signature.ALG_HMAC_RIPEMD160,
+                           Signature.ALG_HMAC_RIPEMD160,
+                           Signature.ALG_HMAC_RIPEMD160,
+                           Signature.ALG_HMAC_RIPEMD160,
+                           Signature.ALG_HMAC_RIPEMD160,
                            Signature.ALG_HMAC_MD5,
                            Signature.ALG_HMAC_MD5,
                            Signature.ALG_HMAC_MD5,
                            Signature.ALG_HMAC_MD5,
                            Signature.ALG_HMAC_MD5,
-                           Signature.ALG_HMAC_MD5,        
-                           Signature.ALG_HMAC_SHA1, 
+                           Signature.ALG_HMAC_MD5,
+                           Signature.ALG_HMAC_MD5,
+                           Signature.ALG_HMAC_SHA1,
                            Signature.ALG_HMAC_SHA1,
                            Signature.ALG_HMAC_SHA1,
                            Signature.ALG_HMAC_SHA1,
@@ -326,9 +326,9 @@ public class SymmetricSignatureImplTest extends TestCase {
 
         Signature engine = Signature.getInstance(Signature.ALG_DES_MAC8_ISO9797_1_M2_ALG3, false);
         testEngineSignVerify(engine, desKey, null, Hex.decode(MESSAGE_15), Hex.decode(DES3_MAC_15[2]));
-        
+
     }
-    
+
     /**
      * Test of sign/verifys methods, of class SymmetricSignatureImpl with DES Key
      */
@@ -378,7 +378,7 @@ public class SymmetricSignatureImplTest extends TestCase {
 
         engine = Signature.getInstance(Signature.ALG_DES_MAC8_ISO9797_M2, false);
         testEngineSignVerify(engine, desKey, null, Hex.decode(msg15), Hex.decode(enc15[1]));
-      
+
         // test DES MAC CBC with non-zero IV
         byte[] iv = Hex.decode(IV);
         engine = Signature.getInstance(Signature.ALG_DES_MAC8_NOPAD, false);

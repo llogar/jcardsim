@@ -40,14 +40,14 @@ public class PersistentSimulatorRuntime extends SimulatorRuntime {
     public static final String PERSISTENT_BASE_DIR = "persistentSimulatorRuntime.dir";
     protected final Kryo kryo;
     protected String appletsDir;
-        
-    public PersistentSimulatorRuntime() {        
+
+    public PersistentSimulatorRuntime() {
         kryo = new Kryo();
-        kryo.setReferences(true);      
+        kryo.setReferences(true);
         kryo.setRegistrationRequired(false);
         //kryo.setInstantiatorStrategy(new DefaultInstantiatorStrategy(new StdInstantiatorStrategy()));
         kryo.setInstantiatorStrategy(new StdInstantiatorStrategy());
-        
+
         String baseDir = System.getProperties().getProperty(PERSISTENT_BASE_DIR, null);
 
         if( (baseDir != null) ) {
@@ -67,7 +67,7 @@ public class PersistentSimulatorRuntime extends SimulatorRuntime {
             appletsDir = appletsDirFile.getAbsolutePath();
         }
     }
-    
+
     @Override
     public void loadApplet(AID aid, Class<? extends Applet> appletClass) {
         super.loadApplet(aid, appletClass);
@@ -96,11 +96,11 @@ public class PersistentSimulatorRuntime extends SimulatorRuntime {
             }
         }
     }
-    
+
     @Override
     public void installApplet(AID loadFileAID, AID moduleAID, final AID appletAID,
                               byte[] bArray, short bOffset, byte bLength) {
-        
+
         super.installApplet(loadFileAID, moduleAID, appletAID, bArray, bOffset, bLength);
 
         if(appletsDir != null) {
@@ -120,14 +120,14 @@ public class PersistentSimulatorRuntime extends SimulatorRuntime {
             }
         }
     }
-        
+
     @Override
     public void reset() {
         super.reset();
         //Update files because transientMemory.clearOnReset() was called in super.reset();
         updateAppletFiles();
     }
-        
+
     @Override
     public void resetRuntime() {
         activateSimulatorRuntimeInstance();
@@ -154,11 +154,11 @@ public class PersistentSimulatorRuntime extends SimulatorRuntime {
         responseBufferSize = 0;
         currentAID = null;
         previousAID = null;
-        
+
         transientMemory.forgetBuffers();
         sensitiveMemory.clearAll();
     }
-    
+
     @Override
     public byte[] transmitCommand(byte[] command) throws SystemException {
         try {
@@ -170,7 +170,7 @@ public class PersistentSimulatorRuntime extends SimulatorRuntime {
             }
         }
     }
-    
+
     protected void clearApplet(AID aid) {
         activateSimulatorRuntimeInstance();
         ApplicationInstance applicationInstance = lookupApplet(aid);
@@ -188,7 +188,7 @@ public class PersistentSimulatorRuntime extends SimulatorRuntime {
             deselect(applicationInstance);
         }
     }
-        
+
     @Override
     protected void deleteApplet(AID aid) {
         super.deleteApplet(aid);
@@ -197,7 +197,7 @@ public class PersistentSimulatorRuntime extends SimulatorRuntime {
             appletFile.delete();
         }
     }
-    
+
     @Override
     protected void deselect(ApplicationInstance applicationInstance) {
         try {
@@ -210,7 +210,7 @@ public class PersistentSimulatorRuntime extends SimulatorRuntime {
             }
         }
     }
-            
+
     private void updateAppletFile(AID aid, Applet applet) {
         try {
             File appletInstanceFile = new File(appletsDir, AIDUtil.toString(aid));
@@ -223,7 +223,7 @@ public class PersistentSimulatorRuntime extends SimulatorRuntime {
             throw new RuntimeException(e);
         }
     }
-    
+
     private void updateAppletFiles() {
         if( appletsDir != null ){
             for(ApplicationInstance appInst : applets.values()) {

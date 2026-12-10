@@ -26,49 +26,49 @@ import javacard.security.RandomData;
  * @author LICEL LLC
  */
 public class PersistentApplet extends BaseApplet {
-    
+
     private final byte GET_DATA_INS = 0x01;
     private final byte GET_COUNTER = 0x02;
     private final byte INC_COUNTER = 0x03;
     private final byte GET_DESELECT_COUNTER = 0x04;
-    
+
     private final short ARR_SIZE = 8;
     private final short AES_KEY_SIZE = 128;
 
     private byte[] byteArr;
     private Key[] keyArr;
-    
+
     private byte counter = 0;
     private byte deSelectCounter = 0;
-    
+
     RandomData gen;
-    
+
     protected PersistentApplet(byte[] bArray, short bOffset, byte bLength) {
         gen = RandomData.getInstance(RandomData.ALG_SECURE_RANDOM);
 
         byteArr = new byte[ARR_SIZE];
         gen.generateData(byteArr, (short) 0, (short) byteArr.length);
-        
+
         keyArr = new Key[ARR_SIZE];
         byte[] keyDataBuf = new byte[AES_KEY_SIZE / 8];
         for(int i = 0; i < keyArr.length; i++) {
             keyArr[i] = KeyBuilder.buildKey(KeyBuilder.TYPE_AES, AES_KEY_SIZE, false);
             gen.generateData(keyDataBuf, (short) 0, (short) keyDataBuf.length);
-            
+
             ((AESKey) keyArr[i]).setKey(keyDataBuf, (short) 0);
-        }                    
+        }
         register();
     }
-    
+
     public static void install(byte[] bArray, short bOffset, byte bLength)
             throws ISOException {
         new PersistentApplet(bArray, bOffset,bLength);
     }
-    
+
     public void deselect() {
         deSelectCounter++;
     }
-    
+
     public void process(APDU apdu) {
 
         if(selectingApplet()) return;

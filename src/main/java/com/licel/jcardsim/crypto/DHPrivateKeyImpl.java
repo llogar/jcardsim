@@ -27,24 +27,24 @@ import org.bouncycastle.crypto.params.DHPrivateKeyParameters;
 import org.bouncycastle.crypto.params.DHPublicKeyParameters;
 
 public final class DHPrivateKeyImpl extends DHKeyImpl implements DHPrivateKey {
-        
+
     protected ByteContainer x = new ByteContainer();
-    
+
     public DHPrivateKeyImpl(short size) {
         this.size = size;
         type = KeyBuilder.TYPE_DH_PRIVATE;
     }
-    
+
     public DHPrivateKeyImpl(DHKeyParameters params) {
         setParameters(params);
     }
-    
+
     @Override
     public void setParameters(CipherParameters params) {
         super.setParameters(((DHPrivateKeyParameters) params).getParameters());
         x.setBigInteger(((DHPrivateKeyParameters) params).getX());
     }
-    
+
     public void setX(byte[] bytes, short offset, short length) throws CryptoException {
         x.setBytes(bytes, offset, length);
     }
@@ -52,7 +52,7 @@ public final class DHPrivateKeyImpl extends DHKeyImpl implements DHPrivateKey {
     public short getX(byte[] bytes, short offset) {
         return x.getBytes(bytes, offset);
     }
-    
+
     @Override
     public void clearKey() {
         super.clearKey();
@@ -63,7 +63,7 @@ public final class DHPrivateKeyImpl extends DHKeyImpl implements DHPrivateKey {
     public boolean isInitialized() {
         return (super.isInitialized() && x.isInitialized());
     }
-    
+
     @Override
     public CipherParameters getParameters() {
         if (!isInitialized()) {

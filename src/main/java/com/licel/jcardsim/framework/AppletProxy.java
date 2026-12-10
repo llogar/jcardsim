@@ -241,5 +241,5 @@ public class AppletProxy {
     protected final boolean selectingApplet() {
         return SimulatorSystem.instance().isAppletSelecting(this);
     }
-    
+
 }

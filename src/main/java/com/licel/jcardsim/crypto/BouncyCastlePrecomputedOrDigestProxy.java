@@ -18,7 +18,7 @@ package com.licel.jcardsim.crypto;
 import org.bouncycastle.crypto.Digest;
 
 public class BouncyCastlePrecomputedOrDigestProxy implements Digest {
-    
+
     private final Digest parentDigest;
     private byte[] precomputedDigestValue = null;
 

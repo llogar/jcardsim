@@ -52,7 +52,7 @@ public class ECPrivateKeyImpl extends ECKeyImpl implements ECPrivateKey {
         super(params);
         setParameters(params);
     }
-  
+
      public void setParameters(CipherParameters params){
         s.setBigInteger(((ECPrivateKeyParameters)params).getD());
     }

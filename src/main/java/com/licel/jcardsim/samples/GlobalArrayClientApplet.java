@@ -83,7 +83,7 @@ public class GlobalArrayClientApplet extends BaseApplet{
                 ISOException.throwIt(ISO7816.SW_INS_NOT_SUPPORTED);
         }
     }
-    
+
     private void readGlobalArrayByte(APDU apdu){
         GlobalArrayAccess shared = (GlobalArrayAccess)JCSystem.getAppletShareableInterfaceObject(serverAppletAID, (byte) 0);
         byte[] globalArrayByte = (byte[]) shared.getGlobalArrayRef();

@@ -68,7 +68,7 @@ public class APDUScriptToolTest extends TestCase {
         sb.append("// test echo2\n");
         sb.append("0x00 0x03 0x01 0x02 0x05 0x01 0x02 0x03 0x04 0x05 0x7F;");
         sb.append("powerdown;\n");
-        InputStream commandsStream = new ByteArrayInputStream(sb.toString().replaceAll("\n", System.getProperty("line.separator")).getBytes());     
+        InputStream commandsStream = new ByteArrayInputStream(sb.toString().replaceAll("\n", System.getProperty("line.separator")).getBytes());
         boolean isException = true;
 
         ByteArrayOutputStream baos = new ByteArrayOutputStream();

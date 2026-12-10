@@ -115,14 +115,14 @@ public class KeyBuilderProxy {
             case KeyBuilder.TYPE_HMAC:
                 key = new SymmetricKeyImpl(keyType, keyLength);
                 break;
-                
+
             // dh
             case KeyBuilder.TYPE_DH_PUBLIC_TRANSIENT_RESET:
             case KeyBuilder.TYPE_DH_PUBLIC_TRANSIENT_DESELECT:
             case KeyBuilder.TYPE_DH_PUBLIC:
                 key = new DHPublicKeyImpl(keyLength);
                 break;
-                
+
             case KeyBuilder.TYPE_DH_PRIVATE_TRANSIENT_RESET:
             case KeyBuilder.TYPE_DH_PRIVATE_TRANSIENT_DESELECT:
             case KeyBuilder.TYPE_DH_PRIVATE:
@@ -144,5 +144,5 @@ public class KeyBuilderProxy {
         }
         return key;
     }
-    
+
 }

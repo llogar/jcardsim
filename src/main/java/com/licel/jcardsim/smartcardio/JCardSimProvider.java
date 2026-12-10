@@ -21,18 +21,18 @@ import java.security.Provider;
 
 /**
  * Provider object for the Java Card Terminal emulating.
- * @author LICEL LLC 
- * 
- * You can configure this by following system properties: 
- * 
- * Card ATR: 
- * com.licel.jcardsim.smartcardio.ATR 
- * 
+ * @author LICEL LLC
+ *
+ * You can configure this by following system properties:
+ *
+ * Card ATR:
+ * com.licel.jcardsim.smartcardio.ATR
+ *
  * Pre-Installed Applets:
  * com.licel.jcardsim.smartcardio.applet.{index}.AID
- * com.licel.jcardsim.smartcardio.applet.{index}.Class 
- * where {index} is value of 0..10 
- * 
+ * com.licel.jcardsim.smartcardio.applet.{index}.Class
+ * where {index} is value of 0..10
+ *
  * NOTE: Applets and it's dependencies  must be available for the ClassLoader
  * before calling CardTerminal.connect();
  */

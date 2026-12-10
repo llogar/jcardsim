@@ -51,7 +51,7 @@ public class SymmetricSignatureImpl extends Signature {
     byte cipherAlgorithm;
     byte paddingAlgorithm;
     boolean isInitialized;
-    
+
     public SymmetricSignatureImpl(byte algorithm) {
         this.algorithm = algorithm;
         this.messageDigestAlgorithm = getMessageDigestAlgorithm();
@@ -68,7 +68,7 @@ public class SymmetricSignatureImpl extends Signature {
     public void init(Key theKey, byte theMode) throws CryptoException {
         init(theKey, theMode, null, (short) 0, (short) 0);
     }
-    
+
     public void init(Key theKey, byte theMode, byte[] bArray, short bOff, short bLen) throws CryptoException {
         if (theKey == null) {
             CryptoException.throwIt(CryptoException.UNINITIALIZED_KEY);
@@ -186,25 +186,25 @@ public class SymmetricSignatureImpl extends Signature {
         engine.init(cipherParams);
         isInitialized = true;
     }
-    
+
     public short getLength() throws CryptoException {
         if (!isInitialized) {
             CryptoException.throwIt(CryptoException.INVALID_INIT);
         }
         return (short) engine.getMacSize();
     }
-    
+
     public byte getAlgorithm() {
         return algorithm;
     }
-    
+
     public void update(byte[] inBuff, short inOffset, short inLength) throws CryptoException {
         if (!isInitialized) {
             CryptoException.throwIt(CryptoException.INVALID_INIT);
         }
         engine.update(inBuff, inOffset, inLength);
     }
-    
+
     public short sign(byte[] inBuff, short inOffset, short inLength, byte[] sigBuff, short sigOffset) throws CryptoException {
         if (!isInitialized) {
             CryptoException.throwIt(CryptoException.INVALID_INIT);
@@ -218,7 +218,7 @@ public class SymmetricSignatureImpl extends Signature {
         engine.reset();
         return processedBytes;
     }
-    
+
     public boolean verify(byte[] inBuff, short inOffset, short inLength, byte[] sigBuff, short sigOffset, short sigLength) throws CryptoException {
         if (!isInitialized) {
             CryptoException.throwIt(CryptoException.INVALID_INIT);

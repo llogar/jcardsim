@@ -53,11 +53,11 @@ public class ECPublicKeyImpl extends ECKeyImpl implements ECPublicKey {
         super(params);
         setParameters(params);
     }
- 
+
      public void setParameters(CipherParameters params){
         w.setBytes(((ECPublicKeyParameters)params).getQ().getEncoded(false));
     }
-    
+
 
     public void setW(byte[] buffer, short offset, short length) throws CryptoException {
         w.setBytes(buffer, offset, length);

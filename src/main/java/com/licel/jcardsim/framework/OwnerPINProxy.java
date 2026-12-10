@@ -38,7 +38,7 @@ public class OwnerPINProxy implements PIN {
     // CHECK !!! Use transient array with size 1 element for store tries counter
     private byte triesLeft[];
 
-    
+
     /**
      * Constructor. Allocates a new <code>PIN</code> instance with validated flag
      * set to <code>false</code>

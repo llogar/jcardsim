@@ -270,5 +270,5 @@ public class UtilProxy {
         bArray[bOff + 1] = (byte) sValue;
         return (short) (bOff + 2);
     }
-    
+
 }

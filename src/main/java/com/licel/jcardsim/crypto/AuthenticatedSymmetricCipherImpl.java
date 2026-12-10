@@ -440,7 +440,7 @@ public class AuthenticatedSymmetricCipherImpl extends AEADCipher {
         if( initMode != MODE_DECRYPT){
             CryptoException.throwIt(CryptoException.ILLEGAL_USE);
         }
-        
+
         if( !checkSupportTagLength(requiredTagLen)){
             CryptoException.throwIt(CryptoException.ILLEGAL_VALUE);
         }

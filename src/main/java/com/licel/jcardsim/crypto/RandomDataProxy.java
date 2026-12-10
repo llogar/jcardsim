@@ -37,7 +37,7 @@ public class RandomDataProxy {
             throws CryptoException {
         RandomData instance = null;
         switch (algorithm) {
-            case ALG_PSEUDO_RANDOM: 
+            case ALG_PSEUDO_RANDOM:
             case ALG_SECURE_RANDOM:
             case ALG_TRNG:
             case ALG_PRESEEDED_DRBG:

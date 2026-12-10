@@ -23,5 +23,5 @@ import javacard.framework.Applet;
  */
 
 public abstract class BaseApplet extends Applet {
-    
+
 }

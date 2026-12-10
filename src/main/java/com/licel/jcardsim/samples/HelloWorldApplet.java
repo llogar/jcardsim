@@ -34,7 +34,7 @@ public class HelloWorldApplet extends BaseApplet {
     /**
      * Instruction: get install params
      */
-    private final static byte SAY_IPARAMS_INS = (byte) 0x04;    
+    private final static byte SAY_IPARAMS_INS = (byte) 0x04;
     /**
      * Instruction: NOP
      */
@@ -87,7 +87,7 @@ public class HelloWorldApplet extends BaseApplet {
         }
         transientMemory = JCSystem.makeTransientByteArray(LENGTH_ECHO_BYTES, JCSystem.CLEAR_ON_RESET);
         register();
-    }    
+    }
 
     /**
      * This method is called once during applet instantiation process.
@@ -203,7 +203,7 @@ public class HelloWorldApplet extends BaseApplet {
         apdu.setOutgoingLength((short)initParamsBytes.length);
         // echo install parmas
         apdu.sendBytesLong(initParamsBytes, (short) 0, (short)initParamsBytes.length);
-    }   
+    }
 
     /**
      * send some hello data, and indicate there's more
@@ -230,22 +230,22 @@ public class HelloWorldApplet extends BaseApplet {
         Util.arrayFillNonAtomic(buffer, (short) 0, maxData, (byte) 0);
         apdu.setOutgoingAndSend((short) 0, maxData);
     }
-    
+
     // prototype
     private void listObjects(APDU apdu)
     {
         byte buffer[] = apdu.getBuffer();
-        
+
 	if (buffer[ISO7816.OFFSET_P2] != 0) {
             ISOException.throwIt((short)0x9C11);
         }
-	
+
 	byte expectedBytes = buffer[ISO7816.OFFSET_LC];
-	
+
 	if (expectedBytes < 14) {
             ISOException.throwIt(ISO7816.SW_WRONG_LENGTH);
         }
-	
+
 	ISOException.throwIt((short)0x9C12);
-    }    
+    }
 }

@@ -229,7 +229,7 @@ public class APDUProxy {
      * <li><em>This method sets the state of the </em><code>APDU</code><em> object to
      * </em><code>STATE_OUTGOING</code><em>.</em>
      * </ul>
-     * 
+     *
      * @return Le, the expected length of response data
      * @throws APDUException with the following reason codes:<ul>
      * <li><code>APDUException.ILLEGAL_USE</code> if this method, or <code>setOutgoingNoChaining()</code> method already invoked.
@@ -259,20 +259,20 @@ public class APDUProxy {
      * <P>
      *
      * @param len the length of response data
-     * @throws APDUException with the following reason codes:<ul> 
-     * <li><code>APDUException.ILLEGAL_USE</code> if <code>setOutgoing()</code> or <code>setOutgoingNoChaining()</code> not called 
-     * or if <code>setOutgoingAndSend()</code> already invoked, or this method already invoked. 
+     * @throws APDUException with the following reason codes:<ul>
+     * <li><code>APDUException.ILLEGAL_USE</code> if <code>setOutgoing()</code> or <code>setOutgoingNoChaining()</code> not called
+     * or if <code>setOutgoingAndSend()</code> already invoked, or this method already invoked.
      * <li><code>APDUException.BAD_LENGTH</code> if any one of the following is true:<ul>
      * <li><code>len</code> is negative.
-     * <li><code>len</code> is greater than 256 and the currently selected applet does not implement the <code>javacardx.apdu.ExtendedLength</code> interface. 
-     * <li>T=0 protocol is in use, non BLOCK CHAINED data transfer is requested and len is greater than 256. 
+     * <li><code>len</code> is greater than 256 and the currently selected applet does not implement the <code>javacardx.apdu.ExtendedLength</code> interface.
+     * <li>T=0 protocol is in use, non BLOCK CHAINED data transfer is requested and len is greater than 256.
      * <li>T=1 protocol is in use, non BLOCK CHAINED data transfer is requested and len is greater than (IFSD-2), where IFSD is the Outgoing Block Size. The -2 accounts for the status bytes in T=1.
      * </ul>
-     * <li><code>APDUException.NO_T0_GETRESPONSE</code> if T=0 protocol is in use and the CAD does not respond to <code>(ISO7816.SW_BYTES_REMAINING_00+count)</code> response status 
-     * with GET RESPONSE command on the same origin logical channel number as that of the current APDU command. 
-     * <li><code>APDUException.NO_T0_REISSUE</code> if T=0 protocol 
-     * is in use and the CAD does not respond to <code>(ISO7816.SW_CORRECT_LENGTH_00+count)</code> response status by re-issuing same APDU command on the same origin 
-     * logical channel number as that of the current APDU command with the corrected length. 
+     * <li><code>APDUException.NO_T0_GETRESPONSE</code> if T=0 protocol is in use and the CAD does not respond to <code>(ISO7816.SW_BYTES_REMAINING_00+count)</code> response status
+     * with GET RESPONSE command on the same origin logical channel number as that of the current APDU command.
+     * <li><code>APDUException.NO_T0_REISSUE</code> if T=0 protocol
+     * is in use and the CAD does not respond to <code>(ISO7816.SW_CORRECT_LENGTH_00+count)</code> response status by re-issuing same APDU command on the same origin
+     * logical channel number as that of the current APDU command with the corrected length.
      * <li><code>APDUException.IO_ERROR</code> on I/O error.
      * </ul>
      * @see #getOutBlockSize()
@@ -508,9 +508,9 @@ public class APDUProxy {
     }
 
     /**
-     * This method is called during the <code>Applet.process(APDU)</code> method 
-     * to obtain a reference to the current APDU object. 
-     * This method can only be called in the context of the currently selected applet.  
+     * This method is called during the <code>Applet.process(APDU)</code> method
+     * to obtain a reference to the current APDU object.
+     * This method can only be called in the context of the currently selected applet.
      * <p>Note:
      * <ul>
      * <li><em>Do not call this method directly or indirectly from within a method
@@ -530,7 +530,7 @@ public class APDUProxy {
     public static javacard.framework.APDU getCurrentAPDU()
             throws SecurityException {
         javacard.framework.APDU currentAPDU = SimulatorSystem.instance().getCurrentAPDU();
-        
+
         if (!((boolean[])getFieldInternal(currentAPDU, "flags"))[ACCESS_ALLOWED_FLAG]) {
             throw new SecurityException("getCurrentAPDU must not be called outside of Applet#process()");
         }
@@ -538,9 +538,9 @@ public class APDUProxy {
     }
 
     /**
-     * This method is called during the <code>Applet.process(APDU)</code> method 
-     * to obtain a reference to the current APDU object. 
-     * This method can only be called in the context of the currently selected applet.  
+     * This method is called during the <code>Applet.process(APDU)</code> method
+     * to obtain a reference to the current APDU object.
+     * This method can only be called in the context of the currently selected applet.
      * <p>Note:<ul>
      * <li><em>Do not call this method directly or indirectly from within a method
      * invoked remotely via Java Card RMI method invocation from the client. The
@@ -563,8 +563,8 @@ public class APDUProxy {
 
     /**
      * Returns the logical channel number associated with the current <CODE>APDU</CODE> command
-     * based on the CLA byte. A number in the range 0-19 based on the CLA byte encoding 
-     * is returned if the command contains logical channel encoding. 
+     * based on the CLA byte. A number in the range 0-19 based on the CLA byte encoding
+     * is returned if the command contains logical channel encoding.
      * If the command does not contain logical channel information, 0 is returned.
      * See <em>Runtime
      * Specification for the Java Card Platform</em>, section
@@ -678,7 +678,7 @@ public class APDUProxy {
      *
      * @return the offset within the APDU buffer for incoming command data from the previous call to <code>setIncomingAndReceive()</code> method. The value returned is either 5 (Lc is 1 byte), or 7 (when Lc is 3 bytes)
      * @throws APDUException with the following reason codes:<ul>
-     * <li><code>APDUException.ILLEGAL_USE</code> if <code>setIncomingAndReceive()</code> not called 
+     * <li><code>APDUException.ILLEGAL_USE</code> if <code>setIncomingAndReceive()</code> not called
      * or if <code>setOutgoing()</code> or <code>setOutgoingNoChaining()</code> previously invoked.
      * </ul>
      * @see #getIncomingLength()
@@ -757,7 +757,7 @@ public class APDUProxy {
         ramVars[LC] = ramVars[REMAINING_BYTES] = lc;
         ramVars[LE] = le;
     }
-    
+
     private static Object getFieldInternal(APDU apdu, String fieldName){
         try {
             Field f = APDU.class.getDeclaredField(fieldName);
@@ -767,5 +767,5 @@ public class APDUProxy {
             throw new RuntimeException("Internal reflection error", e);
         }
     }
-    
+
 }

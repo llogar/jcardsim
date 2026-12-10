@@ -68,7 +68,7 @@ public class DSAKeyImpl extends KeyImpl implements DSAKey {
         q.setBigInteger(((DSAKeyParameters)params).getParameters().getQ());
         g.setBigInteger(((DSAKeyParameters)params).getParameters().getG());
     }
-    
+
     public void clearKey() {
         p.clear();
         q.clear();
@@ -114,8 +114,8 @@ public class DSAKeyImpl extends KeyImpl implements DSAKey {
         }
         return new DSAKeyParameters(isPrivate, new DSAParameters(p.getBigInteger(), q.getBigInteger(), g.getBigInteger()));
     }
-    
- 
+
+
     /**
      * Get
      * <code>DSAKeyGenerationParameters</code>
@@ -130,7 +130,7 @@ public class DSAKeyImpl extends KeyImpl implements DSAKey {
         return getDefaultKeyGenerationParameters(size, rnd);
     }
 
-    
+
     /**
      * Get DSA KeyGeneration Defaults Parameters
      * {@link http://docs.oracle.com/javase/6/docs/technotes/guides/security/StandardNames.html#alg}
@@ -191,5 +191,5 @@ public class DSAKeyImpl extends KeyImpl implements DSAKey {
         return new DSAKeyGenerationParameters(rnd,
                 new DSAParameters(p, q, g, new DSAValidationParameters(seed.toByteArray(), counter)));
 
-    }    
+    }
 }

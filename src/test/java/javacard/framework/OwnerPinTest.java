@@ -145,5 +145,5 @@ public class OwnerPinTest extends TestCase {
         assertEquals(tries, o.getTriesRemaining());
         assertEquals(false, o.isValidated());
     }
-    
+
 }
