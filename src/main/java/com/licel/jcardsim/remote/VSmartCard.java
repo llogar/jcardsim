@@ -52,6 +52,7 @@ public class VSmartCard {
 
     Simulator sim;
     ReloadThread reloader;
+    static boolean logToStdout;
 
     public VSmartCard(String host, int port) throws IOException {
         VSmartCardTCPProtocol driverProtocol = new VSmartCardTCPProtocol();
@@ -100,6 +101,10 @@ public class VSmartCard {
         if (port == null) {
             throw new InvalidParameterException("Missing value for property: " + propKey);
         }
+
+        propKey = "com.licel.jcardsim.vsmartcard.dump";
+        String dump = System.getProperty(propKey);
+        logToStdout = dump != null ? (Integer.parseInt(dump) & 1) == 1 : false;
 
         new VSmartCard(host, Integer.parseInt(port));
     }
@@ -209,6 +214,19 @@ public class VSmartCard {
             Signal.handle(new Signal("USR2"), this);
         }
 
+       private void hexDump(String header, byte[] apdu) {
+            System.out.println(header);
+            for (int i = 0; i < apdu.length; i += 8) {
+                System.out.printf("%04X: ", i);
+                for (int j = i; j < i + 16; ++j) {
+                    if (j >= apdu.length)
+                        break;
+                    System.out.printf("%02X %s", apdu[j], (j % 4) == 3 ? " " : "");
+                }
+                System.out.printf("\n");
+            }
+        }
+
         @Override
         public void run() {
             while (isRunning) {
@@ -229,7 +247,11 @@ public class VSmartCard {
                             break;
                         case VSmartCardTCPProtocol.APDU:
                             final byte[] apdu = driverProtocol.readData();
+                            if (logToStdout)
+                                hexDump("=> APDU", apdu);
                             final byte[] reply = CardManager.dispatchApdu(sim, apdu);
+                            if (logToStdout)
+                                hexDump("<= Reply", reply);
                             driverProtocol.writeData(reply);
                             break;
                     }
