@@ -55,6 +55,8 @@ public class VSmartCard {
     static final String RELOADER_PORT_DEFAULT = "8099";
     static final String RELOADER_DELAY_PROPERTY = "com.licel.jcardsim.vsmartcard.reloader.delay";
     static final String RELOADER_DELAY_DEFAULT = "1000"; //milisec
+    static final String SECONDARY_HOST_PROPERTY = "com.licel.jcardsim.vsmartcard.secondary.host";
+    static final String SECONDARY_PORT_PROPERTY = "com.licel.jcardsim.vsmartcard.secondary.port";
 
     Simulator sim;
     ReloadThread reloader;
@@ -151,6 +153,25 @@ public class VSmartCard {
         ShutDownHook hook = new ShutDownHook(ioThread);
         Runtime.getRuntime().addShutdownHook(hook);
         ioThread.start();
+        String secondaryHost = System.getProperty(SECONDARY_HOST_PROPERTY);
+        if (secondaryHost != null && !secondaryHost.trim().isEmpty()) {
+            String secondaryPort = System.getProperty(SECONDARY_PORT_PROPERTY);
+            if (secondaryPort == null || secondaryPort.trim().isEmpty()) {
+                throw new InvalidParameterException("Secondary VPCD requires " + SECONDARY_PORT_PROPERTY);
+            }
+            VSmartCardTCPProtocol secondaryProtocol = new VSmartCardTCPProtocol();
+            secondaryProtocol.connect(secondaryHost, Integer.parseInt(secondaryPort));
+            IOThread secondaryThread = new IOThread(sim, secondaryProtocol, secondaryHost,
+                    Integer.parseInt(secondaryPort), false);
+            ioThread.otherReaders.add(secondaryThread);
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                secondaryThread.isRunning = false;
+                secondaryProtocol.disconnect();
+            }));
+            secondaryThread.start();
+            System.out.println("Secondary VPCD connected at " + secondaryHost + ":" + secondaryPort
+                    + "; sharing simulator instance");
+        }
         reloader = new ReloadThread(hook);
         reloader.start();
     }
@@ -224,13 +245,19 @@ public class VSmartCard {
     static class IOThread extends Thread implements SignalHandler {
         VSmartCardTCPProtocol driverProtocol;
         Simulator sim;
-        boolean isRunning;
+        volatile boolean isRunning;
         final byte[] defaultAppletSelect;
         String host;
         int port;
-        boolean inserted;
+        volatile boolean inserted;
+        final java.util.List<IOThread> otherReaders = new java.util.ArrayList<>();
 
         public IOThread(Simulator sim, VSmartCardTCPProtocol driverProtocol, String host, int port) {
+            this(sim, driverProtocol, host, port, true);
+        }
+
+        public IOThread(Simulator sim, VSmartCardTCPProtocol driverProtocol, String host, int port,
+                boolean handleSignals) {
             this.sim = sim;
             this.driverProtocol = driverProtocol;
             String defaultAid = System.getProperty(DEFAULT_APPLET_AID_PROPERTY);
@@ -240,7 +267,7 @@ public class VSmartCard {
             this.host = host;
             this.port = port;
             inserted = true;
-            Signal.handle(new Signal("USR2"), this);
+            if (handleSignals) Signal.handle(new Signal("USR2"), this);
         }
 
        private void hexDump(String header, byte[] apdu) {
@@ -269,12 +296,14 @@ public class VSmartCard {
                     switch (cmd) {
                         case VSmartCardTCPProtocol.POWER_ON:
                         case VSmartCardTCPProtocol.RESET:
-                            sim.reset();
-                            // Physical eOI answers GET DATA before OpenSC selects its
-                            // PKCS#15 application. Select the configured default applet
-                            // after reset so that this initial probe reaches the applet.
-                            if (defaultAppletSelect != null) {
-                                sim.transmitCommand(defaultAppletSelect);
+                            synchronized (sim) {
+                                sim.reset();
+                                // Physical eOI answers GET DATA before OpenSC selects its
+                                // PKCS#15 application. Select the configured default applet
+                                // after reset so that this initial probe reaches the applet.
+                                if (defaultAppletSelect != null) {
+                                    sim.transmitCommand(defaultAppletSelect);
+                                }
                             }
                             break;
                         case VSmartCardTCPProtocol.GET_ATR:
@@ -284,7 +313,8 @@ public class VSmartCard {
                             final byte[] apdu = driverProtocol.readData();
                             if (logToStdout)
                                 hexDump("=> APDU", apdu);
-                            final byte[] reply = CardManager.dispatchApdu(sim, apdu);
+                            final byte[] reply;
+                            synchronized (sim) { reply = CardManager.dispatchApdu(sim, apdu); }
                             if (logToStdout)
                                 hexDump("<= Reply", reply);
                             driverProtocol.writeData(reply);
@@ -293,6 +323,8 @@ public class VSmartCard {
                 } catch (SocketException e) {
                     if (!inserted)
                         sim.reset();
+                    else
+                        isRunning = false;
                 } catch (Exception e) {
                     e.printStackTrace(System.err);
                 } catch (Throwable e) {
@@ -303,6 +335,13 @@ public class VSmartCard {
         }
 
         public void handle(Signal sig) {
+            toggleCardPresence();
+            for (IOThread reader : otherReaders) {
+                reader.toggleCardPresence();
+            }
+        }
+
+        private void toggleCardPresence() {
             if (inserted) {
                 inserted = false;
                 driverProtocol.disconnect();
