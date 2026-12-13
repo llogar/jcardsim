@@ -334,6 +334,26 @@ public class JCSystemProxy {
     }
 
     /**
+     * Fills the extended Java Card memory result with an unsigned four-byte
+     * estimate. The simulator has no fixed card capacity, so return a random
+     * plausible value between 32 KiB and 256 KiB.
+     */
+    public static void getAvailableMemory(short[] buffer, short offset, byte memoryType)
+            throws SystemException {
+        if (buffer == null || offset < 0 || offset > buffer.length - 2) {
+            SystemException.throwIt(SystemException.ILLEGAL_VALUE);
+        }
+        if (memoryType != JCSystem.MEMORY_TYPE_PERSISTENT
+                && memoryType != JCSystem.MEMORY_TYPE_TRANSIENT_RESET
+                && memoryType != JCSystem.MEMORY_TYPE_TRANSIENT_DESELECT) {
+            SystemException.throwIt(SystemException.ILLEGAL_VALUE);
+        }
+        int bytes = 32768 + new java.security.SecureRandom().nextInt(229377);
+        buffer[offset] = (short)(bytes >>> 16);
+        buffer[(short)(offset + 1)] = (short)bytes;
+    }
+
+    /**
      * Obtains the amount of memory of the specified
      * type that is available to the applet. Note that implementation-dependent
      * memory overhead structures may also use the same memory pool.
