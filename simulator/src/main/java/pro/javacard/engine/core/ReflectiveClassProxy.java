@@ -52,7 +52,7 @@ public class ReflectiveClassProxy {
                 // WHY: We need the interface Class object from the proxy's classloader,
                 // not the target's classloader, for ByteBuddy to work properly
             } catch (ClassNotFoundException e) {
-                log.warn("Ignoring implementation interface {}", iface.getSimpleName());
+                log.debug("Ignoring implementation interface {}", iface.getSimpleName());
                 // Interface not visible in proxy classloader - skip it
                 // WHY: This prevents ClassNotFoundException during proxy creation
             }
