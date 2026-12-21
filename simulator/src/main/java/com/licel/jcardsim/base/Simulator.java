@@ -116,7 +116,7 @@ public class Simulator implements JavaCardEngine, JavaCardRuntime {
     private final CallLog calls;
 
     public Simulator(ClassLoader loader, GlobalPlatformEngine globalPlatform, FaultyConfig faultConfig, Preferences preferences) {
-        this.transientMemory = new TransientMemory();
+        this.transientMemory = new TransientMemory(preferences.get(JavaCardEngine.MEMORY_SIZE));
         this.globalPlatform = globalPlatform;
         this.currentAPDU = new CurrentAPDU(transientMemory);
         this.faultConfig = faultConfig;

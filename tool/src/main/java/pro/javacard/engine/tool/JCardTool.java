@@ -9,7 +9,10 @@ import apdu4j.remote.AbstractTCPAdapter;
 import apdu4j.remote.JCSDKClient;
 import apdu4j.remote.JCSDKServer;
 import apdu4j.remote.VSmartCardClient;
+import apdu4j.prefs.PreferenceProvider;
+import apdu4j.prefs.Preferences;
 import com.licel.jcardsim.base.InstallSpec;
+import com.licel.jcardsim.base.TransientMemory;
 import javacard.framework.Applet;
 import javacard.framework.SystemException;
 import joptsimple.OptionException;
@@ -66,6 +69,7 @@ public class JCardTool {
     static OptionSpec<String> OPT_APPLET = parser.accepts("applet", "Applet class to install").withRequiredArg().ofType(String.class);
     static OptionSpec<String> OPT_PARAMS = parser.accepts("params", "Installation parameters").withRequiredArg().ofType(String.class);
     static OptionSpec<String> OPT_AID = parser.accepts("aid", "Applet AID").withRequiredArg().ofType(String.class);
+    static OptionSpec<Integer> OPT_MEMORY_SIZE = parser.accepts("memory-size", "Memory size in bytes for each of transient reset, transient deselect and persistent memory (default: " + TransientMemory.DEFAULT_MEMORY_SIZE + ")").withRequiredArg().ofType(Integer.class);
 
     // Class loader for .jar/.cap/classes
     static final AppletClassLoader loader = new AppletClassLoader();
@@ -118,7 +122,12 @@ public class JCardTool {
                 Map<String, byte[]> defaultAID = new HashMap<>();
 
                 // Set up simulator. Right now a sample thingy
-                JavaCardEngine sim = new JavaCardEngine.Builder().withClassLoader(loader).build();
+                // Preferences from system properties (-Djcardengine.*), with command line options on top
+                Preferences preferences = Preferences.from(PreferenceProvider.systemProperties());
+                if (options.has(OPT_MEMORY_SIZE)) {
+                    preferences = preferences.with(JavaCardEngine.MEMORY_SIZE, options.valueOf(OPT_MEMORY_SIZE));
+                }
+                JavaCardEngine sim = new JavaCardEngine.Builder().withClassLoader(loader).preferences(preferences).build();
 
                 // Load non-options as applets & classes
                 for (File f : options.valuesOf(toLoad)) {

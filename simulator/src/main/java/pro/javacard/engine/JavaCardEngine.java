@@ -9,6 +9,7 @@ import apdu4j.prefs.Preference;
 import apdu4j.prefs.PreferenceProvider;
 import apdu4j.prefs.Preferences;
 import com.licel.jcardsim.base.Simulator;
+import com.licel.jcardsim.base.TransientMemory;
 import javacard.framework.AID;
 import javacard.framework.Applet;
 import pro.javacard.engine.core.CallLog;
@@ -31,6 +32,10 @@ public interface JavaCardEngine {
 
     Preference.Parameter<CallLog.Mode> CALLS = Preference.parameter("jcardengine.calls", CallLog.Mode.class, false)
             .withConverter(mode -> CallLog.Mode.valueOf(mode.strip().toUpperCase(Locale.ROOT)));
+
+    // Memory size in bytes reported to applets, for each of CLEAR_ON_RESET, CLEAR_ON_DESELECT and
+    // persistent memory (JCSystem.getAvailableMemory).
+    Preference.Default<Integer> MEMORY_SIZE = Preference.of("jcardengine.memory.size", Integer.class, TransientMemory.DEFAULT_MEMORY_SIZE, false, size -> size > 0);
 
     AID installApplet(AID aid, Class<? extends Applet> appletClass, byte[] parameters);
 

@@ -284,25 +284,44 @@ public final class TransientMemory {
         return sumPersistent;
     }
 
+    // Bytes available to each of CLEAR_ON_RESET, CLEAR_ON_DESELECT and persistent allocations
+    public static final int DEFAULT_MEMORY_SIZE = Integer.MAX_VALUE;
+    private final int memorySize;
+
+    public TransientMemory() {
+        this(DEFAULT_MEMORY_SIZE);
+    }
+
+    public TransientMemory(int memorySize) {
+        if (memorySize <= 0) {
+            throw new IllegalArgumentException("Memory size must be positive: " + memorySize);
+        }
+        this.memorySize = memorySize;
+    }
+
+    public int getMemorySize() {
+        return memorySize;
+    }
+
     /**
      * @see javacard.framework.JCSystem#getAvailableMemory(byte)
      */
     public int getAvailableTransientResetMemory() {
-        return Integer.MAX_VALUE - sumCOR;
+        return memorySize - sumCOR;
     }
 
     /**
      * @see javacard.framework.JCSystem#getAvailableMemory(byte)
      */
     public int getAvailableTransientDeselectMemory() {
-        return Integer.MAX_VALUE - sumCOD;
+        return memorySize - sumCOD;
     }
 
     /**
      * @see javacard.framework.JCSystem#getAvailableMemory(byte)
      */
     public int getAvailablePersistentMemory() {
-        return Integer.MAX_VALUE - sumPersistent;
+        return memorySize - sumPersistent;
     }
 
 }
