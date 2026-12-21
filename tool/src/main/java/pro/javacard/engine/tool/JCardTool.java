@@ -3,6 +3,7 @@
 package pro.javacard.engine.tool;
 
 import apdu4j.core.BIBO;
+import apdu4j.core.BIBOException;
 import apdu4j.core.BIBOSA;
 import apdu4j.core.CardInfo;
 import apdu4j.remote.AbstractTCPAdapter;
@@ -26,12 +27,22 @@ import org.jline.utils.NonBlockingReader;
 import pro.javacard.capfile.CAPFile;
 import pro.javacard.engine.JavaCardEngine;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.io.PrintWriter;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.*;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -51,6 +62,12 @@ public class JCardTool {
     static OptionSpec<String> OPT_VSMARTCARD_HOST = parser.accepts("vsmartcard-host", "VSmartCard host").withRequiredArg().ofType(String.class).defaultsTo(VSmartCardClient.DEFAULT_VSMARTCARD_HOST);
     static OptionSpec<String> OPT_VSMARTCARD_ATR = parser.accepts("vsmartcard-atr", "VSmartCard ATR").withRequiredArg().ofType(String.class);
     static OptionSpec<String> OPT_VSMARTCARD_PROTOCOL = parser.accepts("vsmartcard-protocol", "VSmartCard protocol").withRequiredArg().ofType(String.class).defaultsTo("*");
+    // A second VSmartCard reader for the same card, for example the Windows VPCD reader
+    static OptionSpec<String> OPT_VSMARTCARD_SECONDARY_HOST = parser.accepts("vsmartcard-secondary-host", "Secondary VSmartCard host (default: 127.0.0.1)").withRequiredArg().ofType(String.class);
+    static OptionSpec<Integer> OPT_VSMARTCARD_SECONDARY_PORT = parser.accepts("vsmartcard-secondary-port", "Secondary VSmartCard port (default: " + VSmartCardClient.DEFAULT_VSMARTCARD_PORT + ")").withRequiredArg().ofType(Integer.class);
+    // The secondary reader connects only when asked to, so it does not see the card being set up
+    static OptionSpec<Void> OPT_CONNECT_SECONDARY = parser.accepts("connect-secondary", "Connect the secondary VSmartCard reader of a running JCardEngine");
+    static OptionSpec<Integer> OPT_CONTROL_PORT = parser.accepts("control-port", "Local control port for --connect-secondary").withRequiredArg().ofType(Integer.class).defaultsTo(35990);
 
     // Oracle options
     static OptionSpec<Void> OPT_JCSDK = parser.accepts("jcsdk", "Run a JCSDK server");
@@ -86,6 +103,42 @@ public class JCardTool {
         return protocol -> new BIBOSA(sim.apply(protocol), CardInfo.params(atr, protocol));
     }
 
+    // A card shared by several readers. An adapter holds its session from power up to power down,
+    // and a session holds the simulator lock, so one reader would lock the other out. Here the lock
+    // is held only for one APDU instead. A power up from any reader resets the card, which then
+    // selects its default applet on the next APDU.
+    static Function<String, BIBO> shared(JavaCardEngine sim) {
+        return protocol -> {
+            sim.connect(protocol, true).close(); // reset
+            return new BIBO() {
+                private volatile boolean closed;
+
+                @Override
+                public byte[] transceive(byte[] command) throws BIBOException {
+                    if (closed) {
+                        throw new BIBOException("session closed");
+                    }
+                    try (BIBO session = sim.connect(protocol)) {
+                        return session.transceive(command);
+                    }
+                }
+
+                @Override
+                public void close() {
+                    closed = true;
+                }
+            };
+        };
+    }
+
+    static AbstractTCPAdapter vsmartcard(Function<String, BIBO> card, OptionSet options, String host, int port) {
+        AbstractTCPAdapter adapter = new VSmartCardClient(withATR(card, options, OPT_VSMARTCARD_ATR));
+        adapter = adapter.withProtocol(options.valueOf(OPT_VSMARTCARD_PROTOCOL));
+        adapter = adapter.withHost(host);
+        adapter = adapter.withPort(port);
+        return adapter;
+    }
+
     public static void main(String[] args) {
         String version = JCardTool.class.getPackage().getImplementationVersion();
 
@@ -102,6 +155,10 @@ public class JCardTool {
                 return;
             }
 
+            if (options.has(OPT_CONNECT_SECONDARY)) {
+                System.exit(connectSecondary(options.valueOf(OPT_CONTROL_PORT)) ? 0 : 1);
+            }
+
             if (options.nonOptionArguments().isEmpty() && !options.has(OPT_PASSTHROUGH_HOST)) {
                 System.err.println("Missing applets. Check --help");
                 System.exit(2);
@@ -109,7 +166,8 @@ public class JCardTool {
 
 
             ExecutorService exec = Executors.newFixedThreadPool(3);
-            List<AbstractTCPAdapter> adapters = new ArrayList<>();
+            // Written to by the control thread when the secondary reader connects
+            List<AbstractTCPAdapter> adapters = new CopyOnWriteArrayList<>();
 
             if (options.has(OPT_PASSTHROUGH_HOST)) {
                 JCSDKClient upstream = new JCSDKClient(options.valueOf(OPT_PASSTHROUGH_HOST), options.valueOf(OPT_PASSTHROUGH_PORT));
@@ -184,12 +242,25 @@ public class JCardTool {
                     sim.installApplet(s.getAID(), s.getAppletClass(), s.getParamters());
                 }
 
-                if (options.has(OPT_VSMARTCARD) || options.has(OPT_VSMARTCARD_PORT) || options.has(OPT_VSMARTCARD_HOST) || options.has(OPT_VSMARTCARD_PROTOCOL) || options.has(OPT_VSMARTCARD_ATR)) {
-                    AbstractTCPAdapter adapter = new VSmartCardClient(withATR(p -> sim.connectFor(Duration.ofSeconds(1), p, true), options, OPT_VSMARTCARD_ATR)); // TODO: parameter for timeout
-                    adapter = adapter.withProtocol(options.valueOf(OPT_VSMARTCARD_PROTOCOL));
-                    adapter = adapter.withHost(options.valueOf(OPT_VSMARTCARD_HOST));
-                    adapter = adapter.withPort(options.valueOf(OPT_VSMARTCARD_PORT));
-                    adapters.add(adapter);
+                boolean secondary = options.has(OPT_VSMARTCARD_SECONDARY_HOST) || options.has(OPT_VSMARTCARD_SECONDARY_PORT);
+                if (secondary || options.has(OPT_VSMARTCARD) || options.has(OPT_VSMARTCARD_PORT) || options.has(OPT_VSMARTCARD_HOST) || options.has(OPT_VSMARTCARD_PROTOCOL) || options.has(OPT_VSMARTCARD_ATR)) {
+                    // With two readers, both share the card per APDU; one reader keeps its session.
+                    Function<String, BIBO> card = secondary ? shared(sim) : p -> sim.connectFor(Duration.ofSeconds(1), p, true); // TODO: parameter for timeout
+                    adapters.add(vsmartcard(card, options, options.valueOf(OPT_VSMARTCARD_HOST), options.valueOf(OPT_VSMARTCARD_PORT)));
+                    if (secondary) {
+                        String host = options.has(OPT_VSMARTCARD_SECONDARY_HOST) ? options.valueOf(OPT_VSMARTCARD_SECONDARY_HOST) : VSmartCardClient.DEFAULT_VSMARTCARD_HOST;
+                        int port = options.has(OPT_VSMARTCARD_SECONDARY_PORT) ? options.valueOf(OPT_VSMARTCARD_SECONDARY_PORT) : VSmartCardClient.DEFAULT_VSMARTCARD_PORT;
+                        // Not started here: "jcard.jar --connect-secondary" starts it
+                        AbstractTCPAdapter adapter = vsmartcard(card, options, host, port);
+                        String where = host + ":" + port;
+                        int controlPort = options.valueOf(OPT_CONTROL_PORT);
+                        serveControl(controlPort, () -> {
+                            adapters.add(adapter);
+                            exec.submit(adapter);
+                            System.err.println("Secondary VSmartCard reader connected at " + where + "; sharing the card");
+                        }, where);
+                        System.err.println("Secondary VSmartCard reader at " + where + " waits for: jcard.jar --connect-secondary --control-port " + controlPort);
+                    }
                 }
 
                 if (options.has(OPT_JCSDK) || options.has(OPT_JCSDK_PORT) || options.has(OPT_JCSDK_HOST) || options.has(OPT_JCSDK_PROTOCOL) || options.has(OPT_JCSDK_ATR)) {
@@ -266,6 +337,51 @@ public class JCardTool {
         } catch (Exception e) {
             System.err.println(e.getClass().getSimpleName() + ": " + e.getMessage());
             System.exit(2);
+        }
+    }
+
+    // The running side of --connect-secondary: a one-line command on a loopback port.
+    static void serveControl(int port, Runnable connect, String where) throws IOException {
+        ServerSocket server = new ServerSocket(port, 5, InetAddress.getLoopbackAddress());
+        Thread thread = new Thread(() -> {
+            boolean connected = false;
+            while (!server.isClosed()) {
+                try (Socket client = server.accept()) {
+                    client.setSoTimeout(5000);
+                    var in = new BufferedReader(new InputStreamReader(client.getInputStream(), StandardCharsets.UTF_8));
+                    var out = new PrintWriter(new OutputStreamWriter(client.getOutputStream(), StandardCharsets.UTF_8), true);
+                    String command = in.readLine();
+                    if (!"connect-secondary".equals(command)) {
+                        out.println("ERROR unknown command: " + command);
+                    } else if (connected) {
+                        out.println("OK secondary reader already connected at " + where);
+                    } else {
+                        connect.run();
+                        connected = true;
+                        out.println("OK secondary reader connected at " + where);
+                    }
+                } catch (IOException e) {
+                    System.err.println("Control port: " + e.getMessage());
+                }
+            }
+        }, "Control");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    // The client side of --connect-secondary.
+    static boolean connectSecondary(int port) {
+        try (Socket socket = new Socket(InetAddress.getLoopbackAddress(), port)) {
+            socket.setSoTimeout(5000);
+            var out = new PrintWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8), true);
+            var in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+            out.println("connect-secondary");
+            String reply = in.readLine();
+            System.out.println(reply);
+            return reply != null && reply.startsWith("OK");
+        } catch (IOException e) {
+            System.err.println("No JCardEngine with a secondary reader on control port " + port + ": " + e.getMessage());
+            return false;
         }
     }
 
