@@ -158,7 +158,7 @@
                                     <message>Project requires a LTS JDK from v17+</message>
                                 </requireJavaVersion>
                                 <requireMavenVersion>
-                                    <version>[3.9.16,)</version>
+                                    <version>[3.9.12,)</version>
                                 </requireMavenVersion>
                                 <requirePluginVersions/>
                             </rules>
